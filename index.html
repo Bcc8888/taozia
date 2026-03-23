@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>幻想乡私人网盘</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft YaHei",sans-serif}
+        html,body{width:100%;height:100%}
+        body{background:url("博丽灵梦_水彩风5.jpg") no-repeat center center fixed;background-size:cover;color:#fff}
+        .mask{width:100%;min-height:100%;background:rgba(0,0,0,0.35);padding:30px 20px;display:flex;flex-direction:column;align-items:center}
+        .title{font-size:42px;font-weight:bold;margin-bottom:10px;text-shadow:0 0 10px rgba(255,77,109,0.9)}
+        .subtitle{font-size:18px;margin-bottom:30px;color:#ffe6ea;text-shadow:0 0 8px rgba(255,107,157,0.7)}
+        .login-box{background:rgba(255,255,255,0.15);backdrop-filter:blur(10px);padding:25px 30px;border-radius:16px;margin-bottom:30px;box-shadow:0 0 20px rgba(255,77,109,0.2)}
+        .login-box input{padding:10px 15px;border:none;border-radius:8px;outline:none;font-size:16px;margin-right:10px}
+        .upload-box{margin:20px 0;text-align:center}
+        .file-list{width:90%;max-width:800px;background:rgba(0,0,0,0.4);border-radius:12px;padding:20px;margin-top:20px}
+        .file-item{padding:12px 15px;border-bottom:1px solid rgba(255,255,255,0.2);display:flex;justify-content:space-between;align-items:center}
+        .file-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+        .btn{padding:10px 22px;background:linear-gradient(135deg,#FF4D6D,#FF6B9D);color:#fff;border:none;border-radius:50px;font-size:15px;cursor:pointer;transition:0.3s;text-decoration:none}
+        .btn:hover{transform:translateY(-2px);box-shadow:0 4px 15px rgba(255,77,109,0.4)}
+        @media (max-width:768px){.title{font-size:28px}.login-box input{width:100%;margin-bottom:10px}}
+    </style>
+</head>
+<body>
+    <div class="mask">
+        <h1 class="title">幻想乡私人网盘</h1>
+        <p class="subtitle">博丽灵梦 · 专属文件仓库</p>
+        <div class="login-box" id="loginBox">
+            <input type="password" id="pwd" placeholder="输入网盘密码">
+            <button class="btn" onclick="login()">登录</button>
+        </div>
+        <div class="upload-box" id="uploadBox" style="display:none">
+            <input type="file" id="file" required>
+            <button class="btn" onclick="upload()">上传到幻想乡</button>
+        </div>
+        <div class="file-list" id="fileList" style="display:none"></div>
+    </div>
+
+<script>
+const PASSWORD = "123456";
+const API = "/api/upload";
+
+function login(){
+    let p = document.getElementById("pwd").value;
+    if(p===PASSWORD){
+        document.getElementById("loginBox").style.display="none";
+        document.getElementById("uploadBox").style.display="block";
+        document.getElementById("fileList").style.display="block";
+        loadFiles();
+    }else alert("巫女不认识你，密码错误！")
+}
+
+async function upload(){
+    let file = document.getElementById("file").files[0];
+    let form = new FormData();
+    form.append("file",file);
+    await fetch(API,{method:"POST",body:form});
+    loadFiles();
+}
+
+async function loadFiles(){
+    let r = await fetch(API);
+    let files = await r.json();
+    let list = document.getElementById("fileList");
+    list.innerHTML = files.map(f=>`
+    <div class="file-item">
+        <span class="file-name">${f}</span>
+        <div>
+            <a href="/api/upload?name=${f}" class="btn">下载</a>
+            <button class="btn" onclick="del('${f}')">删除</button>
+        </div>
+    </div>`).join("");
+}
+
+async function del(name){
+    if(!confirm("确定逐出幻想乡？"))return;
+    await fetch(API+"?name="+name,{method:"DELETE"});
+    loadFiles();
+}
+</script>
+</body>
+</html>
